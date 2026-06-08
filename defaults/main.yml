@@ -1,0 +1,39 @@
+---
+ffc_website_enabled: false
+
+ffc_website_identifier: ffc-website
+
+ffc_website_hostname: "chemnitz.freifunk.net"
+
+ffc_website_path_prefix: /
+
+ffc_website_uid: "{{ mash_playbook_uid }}"
+ffc_website_gid: "{{ mash_playbook_gid }}"
+
+ffc_website_base_path: "{{ mash_playbook_base_path }}/{{ mash_playbook_service_base_directory_name_prefix }}{{ ffc_website_identifier }}"
+
+ffc_website_container_image: ""
+ffc_website_container_image_force_pull: "{{ ffc_website_container_image.endswith(':latest') }}"
+
+ffc_website_container_network: "{{ ffc_website_identifier }}"
+
+ffc_website_container_additional_networks: "{{ ffc_website_container_additional_networks_auto + ffc_website_container_additional_networks_custom }}"
+ffc_website_container_additional_networks_auto: []
+ffc_website_container_additional_networks_custom: []
+
+ffc_website_container_http_bind_port: ""
+
+ffc_website_container_labels_www_redirect_enabled: false
+
+ffc_website_container_labels_additional_labels: ""
+
+ffc_website_systemd_required_systemd_services_list: "{{ ffc_website_systemd_required_systemd_services_list_default + ffc_website_systemd_required_systemd_services_list_auto + ffc_website_systemd_required_systemd_services_list_custom }}"
+ffc_website_systemd_required_systemd_services_list_default:
+  ["docker.service"]
+ffc_website_systemd_required_systemd_services_list_auto: []
+ffc_website_systemd_required_systemd_services_list_custom: []
+
+ffc_website_container_labels_traefik_docker_network: "traefik"
+ffc_website_container_labels_traefik_rule: "Host(`{{ ffc_website_hostname }}`)"
+
+ffc_website_config_virtual_port: 80
