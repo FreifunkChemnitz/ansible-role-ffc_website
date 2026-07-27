@@ -16,7 +16,7 @@
     dest: "{{ ffc_website_base_path }}/{{ item }}"
     owner: "{{ ffc_website_uid }}"
     group: "{{ ffc_website_gid }}"
-    mode: 0640
+    mode: "0640"
   with_items:
     - labels
 
@@ -42,4 +42,4 @@
   ansible.builtin.template:
     src: "{{ role_path }}/templates/systemd/ffc-website.service.j2"
     dest: "{{ devture_systemd_docker_base_systemd_path }}/{{ ffc_website_identifier }}.service"
-    mode: 0640
+    mode: "0640"
