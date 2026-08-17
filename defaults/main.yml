@@ -12,7 +12,7 @@ ffc_website_gid: "{{ mash_playbook_gid }}"
 
 ffc_website_base_path: "{{ mash_playbook_base_path }}/{{ mash_playbook_service_base_directory_name_prefix }}{{ ffc_website_identifier }}"
 
-ffc_website_container_image: ""
+ffc_website_container_image: "ghcr.io/freifunkchemnitz/ffc-website:latest"
 ffc_website_container_image_force_pull: "{{ ffc_website_container_image.endswith(':latest') }}"
 
 ffc_website_container_network: "{{ ffc_website_identifier }}"
