@@ -20,11 +20,11 @@
   with_items:
     - labels
 
-- name: Log into registry registry.gitlab.com
+- name: Log into registry ghcr.io
   community.docker.docker_login:
-    registry_url: registry.gitlab.com
-    username: "{{ gitlab_registry_username }}"
-    password: "{{ gitlab_registry_password }}"
+    registry_url: ghcr.io
+    username: "{{ github_ghcr_username }}"
+    password: "{{ github_ghcr_password }}"
 
 - name: Ensure {{ ffc_website_identifier }} image is pulled
   community.docker.docker_image:
