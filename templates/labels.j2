@@ -31,4 +31,23 @@ traefik.http.routers.{{ ffc_website_identifier }}-www-{{ value }}.tls.certResolv
 
 {% endfor %}
 {% endif %}
+
+{% for redirect_hostname in ffc_website_container_labels_additional_redirect_hostnames %}
+{% set redirect_slug = redirect_hostname | regex_replace('[^a-zA-Z0-9]+', '-') %}
+traefik.http.middlewares.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}.redirectregex.regex=.*
+traefik.http.middlewares.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}.redirectregex.replacement=https://{{ ffc_website_hostname }}/
+traefik.http.middlewares.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}.redirectregex.permanent=true
+
+{% for value in [ "web", "web-secure" ] %}
+traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.rule=Host(`{{ redirect_hostname }}`)
+traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.entrypoints={{ value }}
+traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.middlewares={{ ffc_website_identifier }}-redirect-{{ redirect_slug }}
+traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.service={{ ffc_website_identifier }}-{{ value }}
+{% if value == "web-secure" %}
+traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.tls=true
+traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.tls.certResolver=default
+{% endif %}
+
+{% endfor %}
+{% endfor %}
 {{ ffc_website_container_labels_additional_labels }}

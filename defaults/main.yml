@@ -25,6 +25,10 @@ ffc_website_container_http_bind_port: ""
 
 ffc_website_container_labels_www_redirect_enabled: false
 
+# Additional hostnames that should be permanently redirected to `ffc_website_hostname`
+# via Traefik (e.g. legacy subdomains that used to point at another server).
+ffc_website_container_labels_additional_redirect_hostnames: []
+
 ffc_website_container_labels_additional_labels: ""
 
 ffc_website_systemd_required_systemd_services_list: "{{ ffc_website_systemd_required_systemd_services_list_default + ffc_website_systemd_required_systemd_services_list_auto + ffc_website_systemd_required_systemd_services_list_custom }}"
