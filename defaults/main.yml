@@ -13,7 +13,7 @@ ffc_website_gid: "{{ mash_playbook_gid }}"
 ffc_website_base_path: "{{ mash_playbook_base_path }}/{{ mash_playbook_service_base_directory_name_prefix }}{{ ffc_website_identifier }}"
 
 # renovate: datasource=docker depName=ghcr.io/freifunkchemnitz/ffc-website
-ffc_website_version: "10"
+ffc_website_version: "11"
 ffc_website_container_image: "ghcr.io/freifunkchemnitz/ffc-website:{{ ffc_website_version }}"
 ffc_website_container_image_force_pull: "{{ ffc_website_container_image.endswith(':latest') }}"
 
@@ -42,4 +42,4 @@ ffc_website_systemd_required_systemd_services_list_custom: []
 ffc_website_container_labels_traefik_docker_network: "traefik"
 ffc_website_container_labels_traefik_rule: "Host(`{{ ffc_website_hostname }}`)"
 
-ffc_website_config_virtual_port: 80
+ffc_website_config_virtual_port: 8080
