@@ -13,7 +13,7 @@ ffc_website_gid: "{{ mash_playbook_gid }}"
 ffc_website_base_path: "{{ mash_playbook_base_path }}/{{ mash_playbook_service_base_directory_name_prefix }}{{ ffc_website_identifier }}"
 
 # renovate: datasource=docker depName=ghcr.io/freifunkchemnitz/ffc-website
-ffc_website_version: latest
+ffc_website_version: "10"
 ffc_website_container_image: "ghcr.io/freifunkchemnitz/ffc-website:{{ ffc_website_version }}"
 ffc_website_container_image_force_pull: "{{ ffc_website_container_image.endswith(':latest') }}"
 
