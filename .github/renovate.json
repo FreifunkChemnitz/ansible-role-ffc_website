@@ -11,7 +11,7 @@
       "matchHost": "ghcr.io",
       "hostType": "docker",
       "username": "ffc-infra",
-      "password": "{{ secrets.GITHUB_FFC_INFRA_PAT }}"
+      "password": "{{ secrets.FFC_INFRA_PAT }}"
     }
   ],
   "customManagers": [
