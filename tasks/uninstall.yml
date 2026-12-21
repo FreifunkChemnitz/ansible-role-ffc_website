@@ -1,29 +1,29 @@
 ---
 
-- name: Remove {{ ffc_website_identifier }} systemd file
+- name: Remove the systemd file of {{ ffc_website_identifier }}
   ansible.builtin.file:
     path: "{{ devture_systemd_docker_base_systemd_path }}/{{ ffc_website_identifier }}.service"
     state: absent
 
-- name: Ensure {{ ffc_website_identifier }} systemd service is down
+- name: Ensure the systemd service is down for {{ ffc_website_identifier }}
   ansible.builtin.systemd_service:
     name: "{{ ffc_website_identifier }}"
     state: stopped
     daemon_reload: true
 
-- name: Delete {{ ffc_website_identifier }} paths
+- name: Delete the paths of {{ ffc_website_identifier }}
   ansible.builtin.file:
     path: "{{ item }}"
     state: absent
   with_items:
     - "{{ ffc_website_base_path }}"
 
-- name: Remove {{ ffc_website_identifier }} image
+- name: Remove the container image of {{ ffc_website_identifier }}
   community.docker.docker_image:
     state: absent
     name: "{{ ffc_website_container_image }}"
 
-- name: Delete {{ ffc_website_identifier }} container network
+- name: Delete the container network of {{ ffc_website_identifier }}
   community.general.docker_network:
     name: "{{ ffc_website_container_network }}"
     state: absent

@@ -7,15 +7,22 @@ ffc_website_hostname: "chemnitz.freifunk.net"
 
 ffc_website_path_prefix: /
 
-ffc_website_uid: "{{ mash_playbook_uid }}"
-ffc_website_gid: "{{ mash_playbook_gid }}"
+# User and group owning the files of the role. Required.
+ffc_website_uid: ""
+ffc_website_gid: ""
 
-ffc_website_base_path: "{{ mash_playbook_base_path }}/{{ mash_playbook_service_base_directory_name_prefix }}{{ ffc_website_identifier }}"
+ffc_website_base_path: "/{{ ffc_website_identifier }}"
 
 # renovate: datasource=docker depName=ghcr.io/freifunkchemnitz/ffc-website
 ffc_website_version: "12"
 ffc_website_container_image: "ghcr.io/freifunkchemnitz/ffc-website:{{ ffc_website_version }}"
 ffc_website_container_image_force_pull: "{{ ffc_website_container_image.endswith(':latest') }}"
+
+# Credentials for pulling the image, which is private.
+# Without a password the role does not log in, so the host needs to be logged in already.
+ffc_website_container_registry: ghcr.io
+ffc_website_container_registry_username: ""
+ffc_website_container_registry_password: ""
 
 ffc_website_container_network: "{{ ffc_website_identifier }}"
 

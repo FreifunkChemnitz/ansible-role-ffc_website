@@ -3,9 +3,13 @@
 - name: Fail if required ffc_website variables are not set
   ansible.builtin.fail:
     msg: "{{ item.name }} must be set"
-  when: "item.value == ''"
+  when: "item.value | string == ''"
   with_items:
     - name: ffc_website_container_image
       value: "{{ ffc_website_container_image }}"
     - name: ffc_website_hostname
       value: "{{ ffc_website_hostname }}"
+    - name: ffc_website_uid
+      value: "{{ ffc_website_uid }}"
+    - name: ffc_website_gid
+      value: "{{ ffc_website_gid }}"

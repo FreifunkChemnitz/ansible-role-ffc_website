@@ -1,20 +1,25 @@
 ---
 
-- tags:
+- name: Perform installation tasks
+  tags:
     - setup-all
     - setup-ffc-website
     - install-all
     - install-ffc-website
   block:
-    - when: ffc_website_enabled | bool
+    - name: Validate the configuration
+      when: ffc_website_enabled | bool
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/validate_config.yml"
 
-    - when: ffc_website_enabled | bool
+    - name: Install the service
+      when: ffc_website_enabled | bool
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/install.yml"
 
-- tags:
+- name: Perform uninstallation tasks
+  tags:
     - setup-all
     - setup-ffc-website
   block:
-    - when: not ffc_website_enabled | bool
+    - name: Uninstall the service
+      when: not ffc_website_enabled | bool
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/uninstall.yml"
