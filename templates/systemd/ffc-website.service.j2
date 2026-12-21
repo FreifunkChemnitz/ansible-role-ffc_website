@@ -1,6 +1,6 @@
 [Unit]
 Description=Freifunk Chemnitz Website ({{ ffc_website_identifier }})
-{% for service in ffc_website_systemd_required_systemd_services_list %}
+{% for service in ffc_website_systemd_required_services_list %}
 Requires={{ service }}
 After={{ service }}
 {% endfor %}
@@ -18,13 +18,18 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
 			--log-driver=none \
 			--network={{ ffc_website_container_network }} \
 			--hostname={{ ffc_website_hostname }} \
-			{% if ffc_website_container_http_bind_port %}
-			-p {{ ffc_website_container_http_bind_port }}:{{ ffc_website_config_virtual_port }} \
+			{% if ffc_website_container_http_host_bind_port %}
+			-p {{ ffc_website_container_http_host_bind_port }}:{{ ffc_website_container_http_port }} \
 			{% endif %}
+			{% for arg in ffc_website_container_security_arguments %}
+			{{ arg }} \
+			{% endfor %}
 			--label-file={{ ffc_website_base_path }}/labels \
+			{% for arg in ffc_website_container_extra_arguments %}
+			{{ arg }} \
+			{% endfor %}
 			{{ ffc_website_container_image }}
 
-ExecStartPre=/usr/bin/env docker network connect traefik {{ ffc_website_container_network }}
 {% for network in ffc_website_container_additional_networks %}
 ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} network connect {{ network }} {{ ffc_website_identifier }}
 {% endfor %}

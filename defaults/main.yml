@@ -16,8 +16,6 @@ ffc_website_base_path: "/{{ ffc_website_identifier }}"
 # renovate: datasource=docker depName=ghcr.io/freifunkchemnitz/ffc-website
 ffc_website_version: "12"
 ffc_website_container_image: "ghcr.io/freifunkchemnitz/ffc-website:{{ ffc_website_version }}"
-ffc_website_container_image_force_pull: "{{ ffc_website_container_image.endswith(':latest') }}"
-
 # Credentials for pulling the image, which is private.
 # Without a password the role does not log in, so the host needs to be logged in already.
 ffc_website_container_registry: ghcr.io
@@ -27,10 +25,30 @@ ffc_website_container_registry_password: ""
 ffc_website_container_network: "{{ ffc_website_identifier }}"
 
 ffc_website_container_additional_networks: "{{ ffc_website_container_additional_networks_auto + ffc_website_container_additional_networks_custom }}"
-ffc_website_container_additional_networks_auto: []
+ffc_website_container_additional_networks_auto: "{{ [ffc_website_container_labels_traefik_docker_network] if ffc_website_container_labels_traefik_enabled else [] }}"
 ffc_website_container_additional_networks_custom: []
 
-ffc_website_container_http_bind_port: ""
+# The port the web server listens on inside the container.
+ffc_website_container_http_port: 8080
+
+# Publishes the container port on the host: "<ip>:<port>" or "<port>", empty to not publish.
+ffc_website_container_http_host_bind_port: ""
+
+# Hardening flags for `docker create`. The image runs nginx as a non-root user, which only writes to /tmp.
+ffc_website_container_security_arguments:
+  - "--user={{ ffc_website_uid }}:{{ ffc_website_gid }}"
+  - --security-opt=no-new-privileges
+  - --cap-drop=ALL
+  - --read-only
+  - --tmpfs=/tmp
+
+# Extra arguments for `docker create`.
+ffc_website_container_extra_arguments: []
+
+# Whether to add the Traefik labels and join Traefik's network.
+ffc_website_container_labels_traefik_enabled: true
+ffc_website_container_labels_traefik_entrypoints: [web, web-secure]
+ffc_website_container_labels_traefik_tls_certResolver: default  # noqa var-naming
 
 ffc_website_container_labels_www_redirect_enabled: false
 
@@ -40,13 +58,10 @@ ffc_website_container_labels_additional_redirect_hostnames: []
 
 ffc_website_container_labels_additional_labels: ""
 
-ffc_website_systemd_required_systemd_services_list: "{{ ffc_website_systemd_required_systemd_services_list_default + ffc_website_systemd_required_systemd_services_list_auto + ffc_website_systemd_required_systemd_services_list_custom }}"
-ffc_website_systemd_required_systemd_services_list_default:
-  ["docker.service"]
-ffc_website_systemd_required_systemd_services_list_auto: []
-ffc_website_systemd_required_systemd_services_list_custom: []
+ffc_website_systemd_required_services_list: "{{ ffc_website_systemd_required_services_list_default + ffc_website_systemd_required_services_list_auto + ffc_website_systemd_required_services_list_custom }}"
+ffc_website_systemd_required_services_list_default: ["docker.service"]
+ffc_website_systemd_required_services_list_auto: []
+ffc_website_systemd_required_services_list_custom: []
 
 ffc_website_container_labels_traefik_docker_network: "traefik"
 ffc_website_container_labels_traefik_rule: "Host(`{{ ffc_website_hostname }}`)"
-
-ffc_website_config_virtual_port: 8080

@@ -1,0 +1,35 @@
+---
+dependency:
+  name: galaxy
+  options:
+    requirements-file: requirements.yml
+    force: true
+driver:
+  name: docker
+platforms:
+  - name: ffc-website-default
+    image: geerlingguy/docker-ubuntu2604-ansible:latest
+    command: ""
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - /var/lib/containerd
+    keep_volumes: false
+    cgroupns_mode: host
+    privileged: true
+    pre_build_image: true
+provisioner:
+  name: ansible
+  inventory:
+    group_vars:
+      all:
+        ffc_website_enabled: true
+        ffc_website_hostname: website.example.com
+        ffc_website_uid: 1000
+        ffc_website_gid: 1000
+        ffc_website_container_http_host_bind_port: "127.0.0.1:8080"
+        # The website image is private, so a public image of the same base stands in for it.
+        ffc_website_container_image: docker.io/nginxinc/nginx-unprivileged:alpine
+  env:
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/..:/.ansible/roles:/usr/share/ansible/roles:/etc/ansible/roles:~/.ansible/roles
+verifier:
+  name: ansible

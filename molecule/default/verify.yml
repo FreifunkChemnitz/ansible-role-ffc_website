@@ -1,0 +1,53 @@
+---
+- name: Verify the running service
+  hosts: all
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Wait for the web server to answer
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/
+      register: ffc_website_response
+      until: ffc_website_response.status | default(0) == 200
+      retries: 30
+      delay: 2
+
+    - name: Inspect the container
+      ansible.builtin.command:
+        cmd: docker container inspect ffc-website
+      register: ffc_website_inspect
+      changed_when: false
+
+    - name: Assert that the container is hardened and reachable by Traefik
+      vars:
+        container: "{{ (ffc_website_inspect.stdout | from_json)[0] }}"
+      ansible.builtin.assert:
+        that:
+          - container.Config.User == '1000:1000'
+          - container.HostConfig.ReadonlyRootfs
+          - "'ALL' in container.HostConfig.CapDrop"
+          - "'no-new-privileges' in container.HostConfig.SecurityOpt"
+          - "'traefik' in container.NetworkSettings.Networks"
+          - container.Config.Labels['traefik.enable'] == 'true'
+
+    - name: Include the role again, disabled
+      ansible.builtin.include_role:
+        name: "{{ role_name }}"
+        public: true
+      vars:
+        ffc_website_enabled: false
+      loop:
+        - com.devture.ansible.role.playbook_help
+        - com.devture.ansible.role.systemd_docker_base
+        - "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+      loop_control:
+        loop_var: role_name
+
+    - name: Check for the systemd service file
+      ansible.builtin.stat:
+        path: /etc/systemd/system/ffc-website.service
+      register: ffc_website_unit
+
+    - name: Assert that the service is uninstalled
+      ansible.builtin.assert:
+        that: not ffc_website_unit.stat.exists
