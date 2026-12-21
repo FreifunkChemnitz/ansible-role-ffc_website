@@ -1,29 +1,35 @@
 ---
 
-- name: Remove the systemd file of {{ ffc_website_identifier }}
-  ansible.builtin.file:
+- name: Check whether the systemd service exists
+  ansible.builtin.stat:
     path: "{{ devture_systemd_docker_base_systemd_path }}/{{ ffc_website_identifier }}.service"
-    state: absent
+  register: ffc_website_service_stat
 
-- name: Ensure the systemd service is down for {{ ffc_website_identifier }}
-  ansible.builtin.systemd_service:
-    name: "{{ ffc_website_identifier }}"
-    state: stopped
-    daemon_reload: true
+- name: Remove the service, its files and its network
+  when: ffc_website_service_stat.stat.exists | bool
+  block:
+    - name: Ensure the systemd service is stopped
+      ansible.builtin.systemd_service:
+        name: "{{ ffc_website_identifier }}"
+        state: stopped
+        enabled: false
+        daemon_reload: true
 
-- name: Delete the paths of {{ ffc_website_identifier }}
-  ansible.builtin.file:
-    path: "{{ item }}"
-    state: absent
-  with_items:
-    - "{{ ffc_website_base_path }}"
+    - name: Ensure the systemd service file is absent
+      ansible.builtin.file:
+        path: "{{ devture_systemd_docker_base_systemd_path }}/{{ ffc_website_identifier }}.service"
+        state: absent
 
-- name: Remove the container image of {{ ffc_website_identifier }}
-  community.docker.docker_image:
-    state: absent
-    name: "{{ ffc_website_container_image }}"
+    - name: Ensure the paths are absent
+      ansible.builtin.file:
+        path: "{{ ffc_website_base_path }}"
+        state: absent
 
-- name: Delete the container network of {{ ffc_website_identifier }}
-  community.general.docker_network:
-    name: "{{ ffc_website_container_network }}"
-    state: absent
+    - name: Ensure the container image is absent
+      community.docker.docker_image_remove:
+        name: "{{ ffc_website_container_image }}"
+
+    - name: Ensure the container network is absent
+      community.docker.docker_network:
+        name: "{{ ffc_website_container_network }}"
+        state: absent

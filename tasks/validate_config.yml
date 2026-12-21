@@ -1,5 +1,15 @@
 ---
 
+- name: Fail if a renamed ffc_website variable is still used
+  ansible.builtin.fail:
+    msg: "The variable `{{ item.old }}` has been renamed to `{{ item.new }}`."
+  when: "lookup('ansible.builtin.varnames', ('^' + item.old + '$'), wantlist=True) | length > 0"
+  with_items:
+    - {old: ffc_website_container_http_bind_port, new: ffc_website_container_http_host_bind_port}
+    - {old: ffc_website_config_virtual_port, new: ffc_website_container_http_port}
+    - {old: ffc_website_systemd_required_systemd_services_list_custom, new: ffc_website_systemd_required_services_list_custom}
+    - {old: ffc_website_systemd_required_systemd_services_list_auto, new: ffc_website_systemd_required_services_list_auto}
+
 - name: Fail if required ffc_website variables are not set
   ansible.builtin.fail:
     msg: "{{ item.name }} must be set"

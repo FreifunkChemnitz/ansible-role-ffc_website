@@ -1,15 +1,16 @@
+{% if ffc_website_container_labels_traefik_enabled %}
 traefik.enable=true
 traefik.docker.network={{ ffc_website_container_labels_traefik_docker_network }}
 
-{% for value in [ "web", "web-secure" ] %}
+{% for value in ffc_website_container_labels_traefik_entrypoints %}
 traefik.http.routers.{{ ffc_website_identifier }}-{{ value }}.rule={{ ffc_website_container_labels_traefik_rule }}
 traefik.http.routers.{{ ffc_website_identifier }}-{{ value }}.service={{ ffc_website_identifier }}-{{ value }}
 traefik.http.routers.{{ ffc_website_identifier }}-{{ value }}.entrypoints={{ value }}
-{% if value == "web-secure" %}
+{% if value != 'web' %}
 traefik.http.routers.{{ ffc_website_identifier }}-{{ value }}.tls=true
-traefik.http.routers.{{ ffc_website_identifier }}-{{ value }}.tls.certResolver=default
+traefik.http.routers.{{ ffc_website_identifier }}-{{ value }}.tls.certResolver={{ ffc_website_container_labels_traefik_tls_certResolver }}
 {% endif %}
-traefik.http.services.{{ ffc_website_identifier }}-{{ value }}.loadbalancer.server.port={{ ffc_website_config_virtual_port }}
+traefik.http.services.{{ ffc_website_identifier }}-{{ value }}.loadbalancer.server.port={{ ffc_website_container_http_port }}
 
 
 {% endfor %}
@@ -19,14 +20,14 @@ traefik.http.middlewares.{{ ffc_website_identifier }}-www-redirect.redirectregex
 traefik.http.middlewares.{{ ffc_website_identifier }}-www-redirect.redirectregex.replacement=https://${1}
 traefik.http.middlewares.{{ ffc_website_identifier }}-www-redirect.redirectregex.permanent=true
 
-{% for value in [ "web", "web-secure" ] %}
+{% for value in ffc_website_container_labels_traefik_entrypoints %}
 traefik.http.routers.{{ ffc_website_identifier }}-www-{{ value }}.rule=Host(`www.{{ ffc_website_hostname }}`)
 traefik.http.routers.{{ ffc_website_identifier }}-www-{{ value }}.entrypoints={{ value }}
 traefik.http.routers.{{ ffc_website_identifier }}-www-{{ value }}.middlewares={{ ffc_website_identifier }}-www-redirect
 traefik.http.routers.{{ ffc_website_identifier }}-www-{{ value }}.service={{ ffc_website_identifier }}-{{ value }}
-{% if value == "web-secure" %}
+{% if value != 'web' %}
 traefik.http.routers.{{ ffc_website_identifier }}-www-{{ value }}.tls=true
-traefik.http.routers.{{ ffc_website_identifier }}-www-{{ value }}.tls.certResolver=default
+traefik.http.routers.{{ ffc_website_identifier }}-www-{{ value }}.tls.certResolver={{ ffc_website_container_labels_traefik_tls_certResolver }}
 {% endif %}
 
 {% endfor %}
@@ -38,16 +39,17 @@ traefik.http.middlewares.{{ ffc_website_identifier }}-redirect-{{ redirect_slug 
 traefik.http.middlewares.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}.redirectregex.replacement=https://{{ ffc_website_hostname }}/
 traefik.http.middlewares.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}.redirectregex.permanent=true
 
-{% for value in [ "web", "web-secure" ] %}
+{% for value in ffc_website_container_labels_traefik_entrypoints %}
 traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.rule=Host(`{{ redirect_hostname }}`)
 traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.entrypoints={{ value }}
 traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.middlewares={{ ffc_website_identifier }}-redirect-{{ redirect_slug }}
 traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.service={{ ffc_website_identifier }}-{{ value }}
-{% if value == "web-secure" %}
+{% if value != 'web' %}
 traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.tls=true
-traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.tls.certResolver=default
+traefik.http.routers.{{ ffc_website_identifier }}-redirect-{{ redirect_slug }}-{{ value }}.tls.certResolver={{ ffc_website_container_labels_traefik_tls_certResolver }}
 {% endif %}
 
 {% endfor %}
 {% endfor %}
+{% endif %}
 {{ ffc_website_container_labels_additional_labels }}

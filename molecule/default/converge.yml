@@ -1,0 +1,22 @@
+---
+- name: Install the role
+  hosts: all
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Include roles
+      ansible.builtin.include_role:
+        name: "{{ role_name }}"
+        public: true
+      loop:
+        - com.devture.ansible.role.playbook_help
+        - com.devture.ansible.role.systemd_docker_base
+        - "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+      loop_control:
+        loop_var: role_name
+
+    - name: Ensure the service is started
+      ansible.builtin.systemd_service:
+        name: ffc-website.service
+        state: started
+        daemon_reload: true

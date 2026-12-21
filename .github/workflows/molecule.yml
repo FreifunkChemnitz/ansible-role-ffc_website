@@ -1,0 +1,37 @@
+---
+name: molecule
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  molecule:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7.0.0
+        with:
+          path: ffc_website
+
+      - name: Set up Python
+        uses: actions/setup-python@v6.3.0
+        with:
+          python-version: "3.14"
+
+      - name: Install Python dependencies
+        working-directory: ffc_website
+        run: pip install -r molecule/requirements.txt
+
+      # The runner's AppArmor profiles would apply to programs in the containers under test.
+      - name: Unload the runner's AppArmor profiles
+        run: sudo aa-teardown
+
+      - name: Run Molecule
+        working-directory: ffc_website
+        run: molecule test
